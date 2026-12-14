@@ -1,0 +1,67 @@
+<div class="app-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Community</div>
+        <h1 class="page-title">Utenti</h1>
+        <p class="page-subtitle">Scegli un ruolo per vedere gli utenti registrati.</p>
+      </div>
+    </header>
+
+    <div class="pill-switch mb-4">
+      @for (role of roles; track role) {
+        <button type="button" [class.active]="this.role() === role" (click)="setRole(role)">
+          {{ roleLabels[role] }}
+        </button>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+    }
+
+    @if (users(); as users) {
+      <div class="toolbar">
+        <label class="search-box">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            #q
+            type="text"
+            placeholder="Cerca per nome…"
+            [value]="search()"
+            (input)="onSearch(q.value)"
+          />
+        </label>
+        <span class="count">{{ visible().length }} / {{ users.length }}</span>
+      </div>
+
+      <div class="card-grid">
+        @for (user of pageItems(); track user.id) {
+          <app-user-card [user]="user" />
+        } @empty {
+          <p class="empty-state">Nessun utente trovato.</p>
+        }
+      </div>
+
+      @if (visible().length) {
+        <app-pagination
+          [page]="page()"
+          [totalPages]="totalPages()"
+          (onPageChange)="page.set($event)"
+        />
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  margin-top: 2.5rem;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-brand);
+}
+
+.page-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--brand-navy);
+  background-color: #eef1f6;
+  border: 0;
+  border-radius: 50%;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.page-btn:hover:not(:disabled) {
+  background-color: var(--brand-soft);
+}
+
+/* pagina attuale: stesso blu del pulsante "Nuova classe" */
+.page-btn.active {
+  color: #fff;
+  background-color: var(--brand-navy);
+}
+
+.page-btn:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.page-dots {
+  min-width: 1.25rem;
+  text-align: center;
+  color: var(--brand-muted);
+}
+
+/* su mobile i pulsanti si stringono per far stare tutta la barra su una riga */
+@media (max-width: 575px) {
+  .pagination {
+    gap: 0.125rem;
+  }
+
+  .page-btn {
+    min-width: 1.875rem;
+    height: 1.875rem;
+    font-size: 0.8rem;
+  }
+
+  .page-dots {
+    min-width: 0.75rem;
+  }
+}

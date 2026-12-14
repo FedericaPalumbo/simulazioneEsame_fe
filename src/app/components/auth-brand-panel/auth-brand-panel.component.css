@@ -1,0 +1,72 @@
+:host {
+  display: flex;
+  flex: 0 0 41vw;
+}
+
+.brand-panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 5rem;
+  overflow: hidden;
+  font-family: var(--font-brand);
+  color: #fff;
+  background-color: var(--brand-navy);
+}
+
+/* cerchi decorativi in basso a destra: un cerchio con bordo sottile circondato da due fasce
+   concentriche (le box-shadow si sovrappongono, quindi la fascia interna risulta più chiara) */
+.brand-panel::before {
+  content: '';
+  position: absolute;
+  right: -225px;
+  bottom: -178px;
+  width: 450px;
+  height: 450px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 57px rgba(255, 255, 255, 0.05),
+    0 0 0 114px rgba(255, 255, 255, 0.05);
+}
+
+.brand-panel > * {
+  position: relative;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: 3rem;
+  color: var(--brand-coral);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 1.4rem;
+  transform: rotate(-4deg);
+}
+
+.brand-title {
+  font-size: clamp(2.5rem, 4vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.brand-text {
+  margin-top: 1.5rem;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.brand-quote {
+  margin: 3.5rem 0 0;
+  padding: 1.2rem 1.5rem;
+  font-size: 0.95rem;
+  background-color: rgba(255, 255, 255, 0.06);
+  border-left: 2px solid var(--brand-coral);
+}

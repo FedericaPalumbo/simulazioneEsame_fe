@@ -1,0 +1,15 @@
+<div class="modal-header border-0 pt-4 px-4">
+  <h4 class="modal-title fw-bold">{{ title }}</h4>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body px-4">
+  <p class="text-muted mb-0">{{ message }}</p>
+</div>
+
+<div class="modal-footer border-0 pb-4 px-4">
+  <button type="button" class="btn btn-light" (click)="activeModal.dismiss()">Annulla</button>
+  <button type="button" class="btn btn-danger" (click)="activeModal.close(true)">
+    {{ confirmLabel }}
+  </button>
+</div>

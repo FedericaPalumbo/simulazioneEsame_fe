@@ -1,0 +1,95 @@
+<nav class="pagination" aria-label="Paginazione">
+  @if (showBoundary()) {
+    <button class="page-btn" [disabled]="page() === 1" (click)="goTo(1)" aria-label="Prima pagina">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" />
+      </svg>
+    </button>
+  }
+  <button
+    class="page-btn"
+    [disabled]="page() === 1"
+    (click)="goTo(page() - 1)"
+    aria-label="Pagina precedente"
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  </button>
+
+  @if (hasPrevious()) {
+    <span class="page-dots">…</span>
+  }
+  @for (p of pages(); track p) {
+    <button
+      class="page-btn"
+      [class.active]="p === page()"
+      [attr.aria-current]="p === page() ? 'page' : null"
+      (click)="goTo(p)"
+    >
+      {{ p }}
+    </button>
+  }
+  @if (hasNext()) {
+    <span class="page-dots">…</span>
+  }
+
+  <button
+    class="page-btn"
+    [disabled]="page() === totalPages()"
+    (click)="goTo(page() + 1)"
+    aria-label="Pagina successiva"
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  </button>
+  @if (showBoundary()) {
+    <button
+      class="page-btn"
+      [disabled]="page() === totalPages()"
+      (click)="goTo(totalPages())"
+      aria-label="Ultima pagina"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m6 17 5-5-5-5M13 17l5-5-5-5" />
+      </svg>
+    </button>
+  }
+</nav>

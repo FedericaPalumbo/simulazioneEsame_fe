@@ -1,0 +1,129 @@
+<div class="auth-page">
+  <app-auth-brand-panel
+    class="d-none d-lg-flex"
+    title="Il tuo nuovo spazio."
+    text="Crea il tuo profilo e inizia subito."
+  />
+
+  <main class="auth-form-panel">
+    <div class="auth-form-wrapper">
+      <a class="back-link" routerLink="/welcome">&larr; Torna alla home</a>
+
+      <div class="eyebrow">Iniziamo</div>
+      <h2 class="form-title">Crea il tuo account</h2>
+      <p class="form-subtitle">Bastano pochi dati per entrare.</p>
+
+      <form [formGroup]="registerForm" (ngSubmit)="register()">
+        <!-- scelta del ruolo: un pulsante per ogni ruolo in USER_ROLES, scrive nel controllo 'role' -->
+        <div class="pill-switch mb-4">
+          @for (role of roles; track role) {
+            <button
+              type="button"
+              [class.active]="registerForm.controls.role.value === role"
+              (click)="registerForm.controls.role.setValue(role)"
+            >
+              {{ roleLabels[role] }}
+            </button>
+          }
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-sm-6">
+            <label class="form-label" for="reg-firstName">Nome</label>
+            <input
+              id="reg-firstName"
+              class="form-control"
+              type="text"
+              placeholder="es. Mario"
+              formControlName="firstName"
+              [class.is-invalid]="fieldError('firstName')"
+            />
+            @if (fieldError('firstName'); as error) {
+              <div class="field-error">{{ error }}</div>
+            }
+          </div>
+          <div class="col-12 col-sm-6">
+            <label class="form-label" for="reg-lastName">Cognome</label>
+            <input
+              id="reg-lastName"
+              class="form-control"
+              type="text"
+              placeholder="es. Rossi"
+              formControlName="lastName"
+              [class.is-invalid]="fieldError('lastName')"
+            />
+            @if (fieldError('lastName'); as error) {
+              <div class="field-error">{{ error }}</div>
+            }
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="reg-picture">Immagine profilo (URL)</label>
+          <input
+            id="reg-picture"
+            class="form-control"
+            type="url"
+            placeholder="https://sito.it/la-tua-foto.png"
+            formControlName="picture"
+            [class.is-invalid]="fieldError('picture')"
+          />
+          @if (fieldError('picture'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="reg-username">Email</label>
+          <input
+            id="reg-username"
+            class="form-control"
+            type="email"
+            placeholder="nome@scuola.it"
+            formControlName="username"
+            [class.is-invalid]="fieldError('username')"
+          />
+          @if (fieldError('username'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="reg-password">Password</label>
+          <div class="password-field">
+            <input
+              #pwd
+              id="reg-password"
+              class="form-control"
+              type="password"
+              placeholder="Scegli la tua password"
+              formControlName="password"
+              [class.is-invalid]="fieldError('password')"
+            />
+            <button
+              class="toggle-password"
+              type="button"
+              (click)="pwd.type = pwd.type === 'password' ? 'text' : 'password'"
+            >
+              {{ pwd.type === 'password' ? 'Mostra' : 'Nascondi' }}
+            </button>
+          </div>
+          @if (fieldError('password'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <!-- errori non legati a un campo (es. server non raggiungibile) -->
+        @if (errorMessage()) {
+          <div class="alert alert-danger py-2">{{ errorMessage() }}</div>
+        }
+
+        <button type="submit" class="btn btn-brand w-100 mb-4">Crea account &rsaquo;</button>
+
+        <div class="text-center form-footer">
+          Hai già un account? <a class="link-accent" routerLink="/login">Accedi</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
