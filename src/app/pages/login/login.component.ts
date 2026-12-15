@@ -6,6 +6,7 @@ import { catchError, EMPTY } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { AuthBrandPanelComponent } from '../../components/auth-brand-panel/auth-brand-panel.component';
 import { errorMessage } from '../../utils/http-error';
+import { EMAIL_PATTERN } from '../../utils/validators';
 import { HOME_ROUTE } from '../../app.constants';
 
 @Component({
@@ -21,7 +22,7 @@ export class LoginComponent {
   private activatedRoute = inject(ActivatedRoute);
 
   loginForm = this.fb.nonNullable.group({
-    username: ['', { validators: [Validators.required] }],
+    email: ['', { validators: [Validators.required, Validators.pattern(EMAIL_PATTERN)] }],
     password: ['', { validators: [Validators.required] }],
   });
 
@@ -37,12 +38,12 @@ export class LoginComponent {
   login() {
     if (this.loginForm.invalid) return;
 
-    const { username, password } = this.loginForm.getRawValue();
+    const { email, password } = this.loginForm.getRawValue();
     this.authSrv
-      .login(username, password)
+      .login(email, password)
       .pipe(
         catchError((response) => {
-          // credenziali errate (400) oppure server non raggiungibile
+          // credenziali errate (400: "Email o password non corretti") oppure server non raggiungibile
           this.errorMessage.set(errorMessage(response));
           return EMPTY;
         }),

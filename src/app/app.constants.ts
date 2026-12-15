@@ -1,16 +1,22 @@
+import { UserRole } from './entities';
+
 // Costanti dell'app in un unico punto, così si cambia tutto da qui.
 
 // nome mostrato in navbar
-export const APP_NAME = 'Simulazione';
+export const APP_NAME = 'Academy';
 
 // pagina a cui si arriva dopo login/registrazione (e cliccando il logo da loggati)
-export const HOME_ROUTE = '/users';
+export const HOME_ROUTE = '/home';
 
 // elementi per pagina nelle liste con paginazione
 export const PAGE_SIZE = 6;
 
 // link mostrati in navbar quando l'utente è loggato.
-// Nuova pagina? Aggiungi qui una riga e la rotta in app.routes.ts
-export type NavLink = { label: string; path: string };
+// `roles` (facoltativo): il link compare solo a quei ruoli. Senza `roles` lo vedono tutti.
+// Nuova pagina? Aggiungi qui una riga e la rotta in app.routes.ts (con lo stesso roleGuard)
+export type NavLink = { label: string; path: string; roles?: UserRole[] };
 
-export const NAV_LINKS: NavLink[] = [{ label: 'Utenti', path: '/users' }];
+export const NAV_LINKS: NavLink[] = [
+  { label: 'Home', path: '/home' },
+  { label: 'Utenti', path: '/users', roles: ['referente_academy'] },
+];

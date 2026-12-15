@@ -15,7 +15,7 @@
     <div class="navbar-right">
       <ng-container *ifAuthenticated="true; else loginBtn">
         <ul class="nav-links">
-          @for (link of links; track link.path) {
+          @for (link of links(); track link.path) {
             <li>
               <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
             </li>

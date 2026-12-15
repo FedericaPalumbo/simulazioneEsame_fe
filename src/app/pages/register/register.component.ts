@@ -8,7 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { ROLE_LABELS, USER_ROLES, UserRole } from '../../entities';
 import { AuthBrandPanelComponent } from '../../components/auth-brand-panel/auth-brand-panel.component';
 import { RegisterSuccessComponent } from '../../components/register-success/register-success.component';
-import { passwordValidator, urlValidator } from '../../utils/validators';
+import { EMAIL_PATTERN, passwordValidator } from '../../utils/validators';
 import { errorMessage } from '../../utils/http-error';
 import { HOME_ROUTE } from '../../app.constants';
 
@@ -16,8 +16,7 @@ import { HOME_ROUTE } from '../../app.constants';
 const REQUIRED_MESSAGES: Record<string, string> = {
   firstName: 'Inserisci il tuo nome.',
   lastName: 'Inserisci il tuo cognome.',
-  picture: "Inserisci l'URL della tua immagine profilo.",
-  username: 'Inserisci la tua email.',
+  email: 'Inserisci la tua email.',
   password: 'Inserisci una password.',
 };
 
@@ -38,24 +37,20 @@ export class RegisterComponent {
   roleLabels = ROLE_LABELS;
 
   registerForm = this.fb.nonNullable.group({
-    firstName: ['', { validators: [Validators.required] }],
-    lastName: ['', { validators: [Validators.required] }],
-    picture: ['', { validators: [Validators.required, urlValidator] }],
     role: new FormControl<UserRole>(USER_ROLES[0], {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    // il pattern richiede anche il punto dopo la @ (Validators.email accetterebbe "mario@scuola"),
+    firstName: ['', { validators: [Validators.required] }],
+    lastName: ['', { validators: [Validators.required] }],
+    // il pattern richiede anche il punto dopo la @ (Validators.email accetterebbe "mario@azienda"),
     // come @IsEmail del backend
-    username: [
-      '',
-      { validators: [Validators.required, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)] },
-    ],
+    email: ['', { validators: [Validators.required, Validators.pattern(EMAIL_PATTERN)] }],
     password: ['', { validators: [Validators.required, passwordValidator] }],
   });
 
   errorMessage = signal<string | null>(null);
-  // errori di un campo specifico restituiti dal backend (es. { username: 'Esiste già un account...' })
+  // errori di un campo specifico restituiti dal backend (es. { email: 'Esiste già un account...' })
   serverErrors = signal<Record<string, string>>({});
 
   ngOnInit() {
@@ -84,9 +79,7 @@ export class RegisterComponent {
     if (control.errors['password']) {
       return control.errors['password'];
     }
-    return name === 'picture'
-      ? 'Inserisci un URL valido che inizi con http:// o https://'
-      : "Inserisci un'email valida (es. nome@scuola.it).";
+    return "Inserisci un'email valida (es. nome@azienda.it).";
   }
 
   register() {
@@ -102,11 +95,11 @@ export class RegisterComponent {
       .pipe(
         // registrazione riuscita: faccio subito il login con le stesse credenziali,
         // così l'utente entra senza passare dalla pagina di login
-        switchMap(() => this.authSrv.login(data.username, data.password)),
+        switchMap(() => this.authSrv.login(data.email, data.password)),
         catchError((response) => {
           // 'UserExists' è l'errore previsto dal backend (400) quando l'email è già registrata
           if (response.error?.error === 'UserExists') {
-            this.serverErrors.set({ username: 'Esiste già un account con questa email.' });
+            this.serverErrors.set({ email: 'Esiste già un account con questa email.' });
           } else {
             this.errorMessage.set(
               errorMessage(response, 'Impossibile contattare il server, riprova più tardi.'),

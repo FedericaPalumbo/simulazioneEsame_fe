@@ -9,7 +9,7 @@ const user = (id: string, firstName: string, role: User['role']): User => ({
   firstName,
   lastName: 'Rossi',
   fullName: `${firstName} Rossi`,
-  picture: 'https://sito.it/foto.png',
+  email: `${firstName.toLowerCase()}@azienda.it`,
   role,
 });
 
@@ -24,13 +24,13 @@ describe('UserListComponent', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  it('carica gli studenti, filtra con la ricerca e ricarica cambiando ruolo', async () => {
+  it('carica i dipendenti, filtra con la ricerca e ricarica cambiando ruolo', async () => {
     const fixture = TestBed.createComponent(UserListComponent);
     fixture.detectChanges();
 
     http
-      .expectOne('/api/users?type=student')
-      .flush([user('1', 'Anna', 'student'), user('2', 'Marco', 'student')]);
+      .expectOne('/api/utenti?type=dipendente')
+      .flush([user('1', 'Anna', 'dipendente'), user('2', 'Marco', 'dipendente')]);
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -41,9 +41,9 @@ describe('UserListComponent', () => {
     fixture.detectChanges();
     expect(el.querySelectorAll('app-user-card').length).toBe(1);
 
-    fixture.componentInstance.setRole('teacher');
+    fixture.componentInstance.setRole('referente_academy');
     fixture.detectChanges();
-    http.expectOne('/api/users?type=teacher').flush([user('3', 'Luisa', 'teacher')]);
+    http.expectOne('/api/utenti?type=referente_academy').flush([user('3', 'Luisa', 'referente_academy')]);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el.querySelectorAll('app-user-card').length).toBe(1);
@@ -55,7 +55,7 @@ describe('UserListComponent', () => {
     fixture.detectChanges();
 
     http
-      .expectOne('/api/users?type=student')
+      .expectOne('/api/utenti?type=dipendente')
       .flush(
         { error: 'Unauthorized', message: 'Non autorizzato' },
         { status: 401, statusText: 'x' },

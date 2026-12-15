@@ -3,6 +3,9 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 // Stesse regole del RegisterDto del backend (auth.dto.ts), così l'utente le vede prima di inviare.
 // Se il campo è vuoto non segnala nulla: ci pensa Validators.required.
 
+// Come @IsEmail del backend: richiede anche il punto dopo la @ (Validators.email accetterebbe "mario@azienda")
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // Restituisce { password: 'La password deve contenere almeno ...' } elencando solo ciò che manca
 export function passwordValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';

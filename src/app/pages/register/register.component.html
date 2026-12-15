@@ -11,7 +11,7 @@
 
       <div class="eyebrow">Iniziamo</div>
       <h2 class="form-title">Crea il tuo account</h2>
-      <p class="form-subtitle">Bastano pochi dati per entrare.</p>
+      <p class="form-subtitle">Bastano pochi dati per entrare nell'Academy.</p>
 
       <form [formGroup]="registerForm" (ngSubmit)="register()">
         <!-- scelta del ruolo: un pulsante per ogni ruolo in USER_ROLES, scrive nel controllo 'role' -->
@@ -59,31 +59,16 @@
         </div>
 
         <div class="mb-3">
-          <label class="form-label" for="reg-picture">Immagine profilo (URL)</label>
+          <label class="form-label" for="reg-email">Email</label>
           <input
-            id="reg-picture"
-            class="form-control"
-            type="url"
-            placeholder="https://sito.it/la-tua-foto.png"
-            formControlName="picture"
-            [class.is-invalid]="fieldError('picture')"
-          />
-          @if (fieldError('picture'); as error) {
-            <div class="field-error">{{ error }}</div>
-          }
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="reg-username">Email</label>
-          <input
-            id="reg-username"
+            id="reg-email"
             class="form-control"
             type="email"
-            placeholder="nome@scuola.it"
-            formControlName="username"
-            [class.is-invalid]="fieldError('username')"
+            placeholder="nome@azienda.it"
+            formControlName="email"
+            [class.is-invalid]="fieldError('email')"
           />
-          @if (fieldError('username'); as error) {
+          @if (fieldError('email'); as error) {
             <div class="field-error">{{ error }}</div>
           }
         </div>

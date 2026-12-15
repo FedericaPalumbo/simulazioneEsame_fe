@@ -21,9 +21,12 @@ export class NavbarComponent {
 
   appName = APP_NAME;
   homeRoute = HOME_ROUTE;
-  links = NAV_LINKS;
-
   currentUser = this.authSrv.currentUser;
+
+  // solo i link compatibili con il ruolo dell'utente loggato
+  links = computed(() =>
+    NAV_LINKS.filter((link) => !link.roles || this.authSrv.hasRole(...link.roles)),
+  );
 
   // url corrente senza query string (es. /login?dest=/users -> /login)
   private currentPath = toSignal(
@@ -38,9 +41,8 @@ export class NavbarComponent {
   showLoginBtn = computed(() => !['/welcome', '/login', '/register'].includes(this.currentPath()));
 
   logout() {
-    this.authSrv.logout();
-    // vado direttamente alla pagina di benvenuto: la guard non verrebbe rieseguita
+    // a logout completato vado direttamente alla pagina di benvenuto: la guard non verrebbe rieseguita
     // se restassi sulla stessa rotta e la pagina protetta resterebbe visibile
-    this.router.navigate(['/welcome']);
+    this.authSrv.logout().subscribe(() => this.router.navigate(['/welcome']));
   }
 }

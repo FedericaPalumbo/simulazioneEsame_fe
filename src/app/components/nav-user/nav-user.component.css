@@ -6,9 +6,15 @@
 }
 
 .user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  object-fit: cover;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--brand-navy);
   background-color: var(--brand-soft);
   border-radius: 50%;
 }

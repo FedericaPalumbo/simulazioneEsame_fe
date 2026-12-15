@@ -24,7 +24,7 @@ export class UserListComponent {
   roles = USER_ROLES;
   roleLabels = ROLE_LABELS;
 
-  // ruolo selezionato: GET /api/users?type=… vuole sempre un ruolo
+  // ruolo selezionato: GET /api/utenti?type=… (pagina riservata ai referenti Academy)
   role = signal<UserRole>(USER_ROLES[0]);
 
   errorMessage = signal<string | null>(null);

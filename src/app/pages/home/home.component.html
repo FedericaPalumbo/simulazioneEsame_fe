@@ -1,0 +1,13 @@
+<div class="app-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Academy</div>
+        @if (currentUser(); as user) {
+          <h1 class="page-title">Ciao, {{ user.firstName }}</h1>
+          <p class="page-subtitle">Hai effettuato l'accesso come {{ roleLabels[user.role] }}.</p>
+        }
+      </div>
+    </header>
+  </div>
+</div>

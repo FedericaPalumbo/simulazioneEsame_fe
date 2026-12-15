@@ -6,7 +6,7 @@ import { AuthService } from '../services/auth.service';
 import { JwtService } from '../services/jwt.service';
 
 // Aggiunge il token JWT a ogni richiesta (header Authorization: Bearer <token>).
-// Se il backend risponde 401 con un token presente (scaduto o non valido) fa logout e manda al login.
+// Se il backend risponde 401 con un token presente (scaduto o non valido) pulisce la sessione e manda al login.
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authToken = inject(JwtService).getToken();
   // AuthService usa HttpClient: lo prendo solo quando serve per evitare una dipendenza circolare
@@ -19,7 +19,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(request).pipe(
     catchError((error: unknown) => {
       if (authToken && error instanceof HttpErrorResponse && error.status === 401) {
-        injector.get(AuthService).logout();
+        injector.get(AuthService).clearSession();
         injector.get(Router).navigate(['/login']);
       }
       return throwError(() => error);

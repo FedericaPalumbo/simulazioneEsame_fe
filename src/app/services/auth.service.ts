@@ -7,10 +7,9 @@ import { JwtService } from './jwt.service';
 export interface RegisterData {
   firstName: string;
   lastName: string;
-  picture: string;
-  role: UserRole;
-  username: string;
+  email: string;
   password: string;
+  role: UserRole;
 }
 
 @Injectable({
@@ -32,19 +31,19 @@ export class AuthService {
     this.fetchUser().subscribe();
   }
 
-  // true se l'utente loggato ha uno dei ruoli indicati: authSrv.hasRole('teacher')
+  // true se l'utente loggato ha uno dei ruoli indicati: authSrv.hasRole('referente_academy')
   hasRole(...roles: UserRole[]): boolean {
     const user = this.currentUser();
     return !!user && roles.includes(user.role);
   }
 
-  // GET /api/users/me: ricostruisce l'utente loggato dal token salvato (es. dopo un refresh)
+  // GET /api/utenti/me: ricostruisce l'utente loggato dal token salvato (es. dopo un refresh)
   fetchUser(): Observable<User | null> {
     if (!this.jwtSrv.hasToken()) {
       return of(null);
     }
     if (!this.pendingFetch$) {
-      this.pendingFetch$ = this.http.get<User>('/api/users/me').pipe(
+      this.pendingFetch$ = this.http.get<User>('/api/utenti/me').pipe(
         catchError(() => {
           this.jwtSrv.removeToken();
           return of(null);
@@ -57,19 +56,30 @@ export class AuthService {
     return this.pendingFetch$;
   }
 
-  login(username: string, password: string) {
-    return this.http.post<{ user: User; token: string }>('/api/login', { username, password }).pipe(
-      tap((res) => this.jwtSrv.setToken(res.token)),
-      map((res) => res.user),
-      tap((user) => this._currentUser.set(user)),
-    );
+  login(email: string, password: string) {
+    return this.http
+      .post<{ user: User; token: string }>('/api/utenti/login', { email, password })
+      .pipe(
+        tap((res) => this.jwtSrv.setToken(res.token)),
+        map((res) => res.user),
+        tap((user) => this._currentUser.set(user)),
+      );
   }
 
   register(data: RegisterData) {
-    return this.http.post<User>('/api/register', data);
+    return this.http.post<User>('/api/utenti/register', data);
   }
 
+  // POST /api/utenti/logout e poi pulizia locale. Se il server non risponde si esce comunque.
   logout() {
+    return this.http.post<void>('/api/utenti/logout', {}).pipe(
+      catchError(() => of(null)),
+      tap(() => this.clearSession()),
+    );
+  }
+
+  // Solo pulizia locale (token + utente): usata anche dall'interceptor quando il token non è più valido
+  clearSession() {
     this.jwtSrv.removeToken();
     this._currentUser.set(null);
   }

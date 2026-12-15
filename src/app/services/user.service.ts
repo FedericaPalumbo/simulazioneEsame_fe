@@ -8,8 +8,8 @@ import { User, UserRole } from '../entities';
 export class UserService {
   private http = inject(HttpClient);
 
-  // GET /api/users?type=… : il query param type è obbligatorio nel backend (400 se manca o non è valido)
+  // GET /api/utenti?type=… : riservata ai referenti Academy (403 per i dipendenti); type facoltativo ma, se presente, deve essere valido
   find(type: UserRole) {
-    return this.http.get<User[]>('/api/users', { params: { type } });
+    return this.http.get<User[]>('/api/utenti', { params: { type } });
   }
 }
