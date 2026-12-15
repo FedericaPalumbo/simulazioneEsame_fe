@@ -1,53 +1,204 @@
 <div class="app-page">
   <div class="page-container">
-    <header class="page-header">
-      <div>
-        <div class="eyebrow">Dashboard</div>
-        <h1 class="page-title">Ciao, {{ user()?.firstName }}</h1>
-        <p class="page-subtitle">
-           @if (!isReferente()) {
-            I tuoi percorsi formativi e le prossime scadenze.
-           }
-        </p>
-      </div>
-    </header>
+    @if (isReferente()) {
+      <!-- ================= dashboard del referente ================= -->
+      <header class="dash-header">
+        <div>
+          <h1 class="dash-title">{{ saluto() }}, {{ user()?.firstName }}</h1>
+          <p class="page-subtitle">Ecco come procede la formazione in azienda.</p>
+        </div>
+        <button type="button" class="btn btn-brand dash-new" (click)="openNew()">
+          <span class="plus">+</span> Nuova assegnazione
+        </button>
+      </header>
 
-    @if (errorMessage()) {
-      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
-    }
+      @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+      }
+      @if (successMessage()) {
+        <div class="alert alert-success" role="alert">{{ successMessage() }}</div>
+      }
+      @if (warningMessage()) {
+        <div class="alert alert-warning" role="alert">{{ warningMessage() }}</div>
+      }
 
-    @if (counts(); as c) {
-      <div class="row g-3 mb-4">
-        @if (isReferente()) {
-          <div class="col-6 col-lg-3">
+      @if (kpi(); as k) {
+        <!-- KPI -->
+        <section class="kpi-grid">
+          <article class="kpi">
+            <span class="kpi-icon navy">
+              <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zm2 14h13M8 7h7"/></svg>
+            </span>
+            <div>
+              <div class="kpi-label">Corsi attivi</div>
+              <div class="kpi-value">{{ k.corsiAttivi }}</div>
+              <div class="kpi-note">nel catalogo</div>
+            </div>
+          </article>
+          <article class="kpi">
+            <span class="kpi-icon soft">
+              <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.4c1.8.8 3 2.7 3 5.6"/></svg>
+            </span>
+            <div>
+              <div class="kpi-label">Dipendenti coinvolti</div>
+              <div class="kpi-value">{{ k.dipendenti }}</div>
+              @if (k.percTeam !== null) {
+                <div class="kpi-note">{{ k.percTeam }}% del team</div>
+              }
+            </div>
+          </article>
+          <article class="kpi">
+            <span class="kpi-icon green">
+              <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </span>
+            <div>
+              <div class="kpi-label">Completamenti</div>
+              <div class="kpi-value">{{ k.percCompletamenti }}%</div>
+              <div class="kpi-note">sulle assegnazioni attive</div>
+            </div>
+          </article>
+          <article class="kpi">
+            <span class="kpi-icon coral">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <div>
+              <div class="kpi-label">In scadenza</div>
+              <div class="kpi-value">{{ k.inScadenza }}</div>
+              <div class="kpi-note">nei prossimi 7 giorni</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- grafici -->
+        <section class="chart-grid">
+          <article class="panel">
+            <h2 class="panel-title">Andamento formazione</h2>
+            <p class="panel-sub">Completamenti per mese (ultimi 6 mesi)</p>
+            @if (trend().length) {
+              <div class="bars">
+                <div class="y-axis">
+                  @for (t of yTicks; track t) {
+                    <span [style.bottom.%]="t">{{ t }}</span>
+                  }
+                </div>
+                <div class="bars-plot">
+                  @for (t of yTicks; track t) {
+                    <i class="grid-line" [style.bottom.%]="t"></i>
+                  }
+                  @for (m of trend(); track m.label) {
+                    <div class="bar-col">
+                      <span class="bar-value" [style.bottom]="'calc(' + m.perc + '% + 6px)'">{{ m.perc }}%</span>
+                      <div class="bar" [style.height.%]="m.perc"></div>
+                      <span class="bar-label">{{ m.label }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <p class="panel-empty">Nessun dato statistico disponibile.</p>
+            }
+          </article>
+
+          @if (donut(); as d) {
+            <article class="panel">
+              <h2 class="panel-title">Stato complessivo</h2>
+              <p class="panel-sub">Su {{ d.totale }} assegnazioni</p>
+              <div class="donut">
+                <svg viewBox="0 0 180 180" role="img" aria-label="Stato complessivo delle assegnazioni">
+                  <circle class="donut-track" cx="90" cy="90" [attr.r]="d.raggio" />
+                  @for (a of d.archi; track a.label) {
+                    <circle
+                      class="donut-arc"
+                      [class]="'donut-arc ' + a.classe"
+                      cx="90" cy="90" [attr.r]="d.raggio"
+                      [attr.stroke-dasharray]="a.dash"
+                      [attr.stroke-dashoffset]="a.offset"
+                    />
+                  }
+                </svg>
+                <div class="donut-center">{{ d.perc }}%</div>
+              </div>
+              <ul class="legend">
+                @for (a of d.archi; track a.label) {
+                  <li>
+                    <i class="dot" [class]="'dot ' + a.classe"></i>
+                    <span>{{ a.label }}</span>
+                    <strong>{{ a.valore }}</strong>
+                  </li>
+                }
+              </ul>
+            </article>
+          }
+        </section>
+
+        <!-- ultime assegnazioni -->
+        <section class="panel recent">
+          <div class="recent-head">
+            <div>
+              <h2 class="panel-title">Assegnazioni recenti</h2>
+              <p class="panel-sub mb-0">Le ultime attività formative del team</p>
+            </div>
+            <a routerLink="/assegnazioni" class="see-all">Vedi tutte →</a>
+          </div>
+          <div class="recent-row recent-cols">
+            <span>Dipendente</span><span>Corso</span><span>Scadenza</span><span>Stato</span><span></span>
+          </div>
+          @for (a of recenti(); track a.id) {
+            <a class="recent-row" routerLink="/assegnazioni">
+              <span class="who">
+                <span class="avatar">{{ iniziali(a.dipendente) }}</span>
+                <span>
+                  <strong>{{ a.dipendente.fullName }}</strong>
+                  <small>Dipendente</small>
+                </span>
+              </span>
+              <span class="course">{{ a.corso.titolo }}</span>
+              <span class="due">{{ a.dataScadenza | itDate }}</span>
+              <span><app-stato-badge [stato]="a.stato" /></span>
+              <span class="chev">›</span>
+            </a>
+          } @empty {
+            <p class="panel-empty">Nessuna assegnazione presente.</p>
+          }
+        </section>
+      }
+    } @else {
+      <!-- ================= dashboard del dipendente ================= -->
+      <header class="page-header">
+        <div>
+          <div class="eyebrow">Dashboard</div>
+          <h1 class="page-title">Ciao, {{ user()?.firstName }}</h1>
+          <p class="page-subtitle">I tuoi percorsi formativi e le prossime scadenze.</p>
+        </div>
+      </header>
+
+      @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+      }
+
+      @if (counts(); as c) {
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-4">
             <div class="card h-100"><div class="card-body">
-              <div class="text-muted small">Assegnazioni totali</div>
-              <div class="fs-2 fw-semibold">{{ c.totale }}</div>
+              <div class="text-muted small">In corso</div>
+              <div class="fs-2 fw-semibold text-primary">{{ c.assegnati }}</div>
             </div></div>
           </div>
-        }
-        <div class="col-6 col-lg-3">
-          <div class="card h-100"><div class="card-body">
-            <div class="text-muted small">In corso</div>
-            <div class="fs-2 fw-semibold text-primary">{{ c.assegnati }}</div>
-          </div></div>
+          <div class="col-6 col-lg-4">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Scaduti</div>
+              <div class="fs-2 fw-semibold text-danger">{{ c.scaduti }}</div>
+            </div></div>
+          </div>
+          <div class="col-6 col-lg-4">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Completati</div>
+              <div class="fs-2 fw-semibold text-success">{{ c.completati }}</div>
+            </div></div>
+          </div>
         </div>
-        <div class="col-6 col-lg-3">
-          <div class="card h-100"><div class="card-body">
-            <div class="text-muted small">Scaduti</div>
-            <div class="fs-2 fw-semibold text-danger">{{ c.scaduti }}</div>
-          </div></div>
-        </div>
-        <div class="col-6 col-lg-3">
-          <div class="card h-100"><div class="card-body">
-            <div class="text-muted small">Completati</div>
-            <div class="fs-2 fw-semibold text-success">{{ c.completati }}</div>
-          </div></div>
-        </div>
-      </div>
-    }
+      }
 
-    @if (!isReferente()) {
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Da completare</h2>
         <a class="btn btn-brand btn-sm" routerLink="/miei-corsi">Tutti i miei corsi</a>
