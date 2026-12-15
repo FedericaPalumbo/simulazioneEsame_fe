@@ -18,5 +18,9 @@ export type NavLink = { label: string; path: string; roles?: UserRole[] };
 
 export const NAV_LINKS: NavLink[] = [
   { label: 'Home', path: '/home' },
+  { label: 'I miei corsi', path: '/miei-corsi', roles: ['dipendente'] },
+  { label: 'Catalogo', path: '/catalogo', roles: ['referente_academy'] },
+  { label: 'Assegnazioni', path: '/assegnazioni', roles: ['referente_academy'] },
+  { label: 'Statistiche', path: '/statistiche', roles: ['referente_academy'] },
   { label: 'Utenti', path: '/users', roles: ['referente_academy'] },
 ];

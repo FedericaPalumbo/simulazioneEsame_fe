@@ -1,0 +1,84 @@
+<div class="modal-header">
+  <h2 class="modal-title fs-5">
+    {{ mode() === 'new' ? 'Assegna un corso' : 'Modifica assegnazione' }}
+  </h2>
+  <button type="button" class="btn-close" aria-label="Chiudi" (click)="activeModal.dismiss()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="modal-body">
+    @if (mode() === 'new') {
+      <div class="mb-3">
+        <label class="form-label" for="ass-corso">Corso *</label>
+        <select
+          id="ass-corso"
+          class="form-select"
+          formControlName="corso"
+          [class.is-invalid]="invalid('corso')"
+        >
+          <option value="">Seleziona un corso attivo…</option>
+          @for (corso of corsi(); track corso.id) {
+            <option [value]="corso.id">{{ corso.titolo }} ({{ corso.categoria }})</option>
+          }
+        </select>
+        <div class="invalid-feedback">Scegli il corso da assegnare.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Dipendenti *</label>
+        <app-dipendenti-picker
+          [dipendenti]="dipendenti()"
+          [(selected)]="selected"
+          [invalid]="dipendentiInvalid()"
+        />
+        @if (dipendentiInvalid()) {
+          <div class="text-danger small mt-1">Seleziona almeno un dipendente.</div>
+        }
+      </div>
+    } @else if (current(); as a) {
+      <p class="mb-3">
+        <strong>{{ a.corso.titolo }}</strong
+        ><br />
+        <span class="text-muted">{{ a.dipendente.fullName }}</span>
+      </p>
+    }
+
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <label class="form-label" for="ass-data">Data di assegnazione</label>
+        <input
+          id="ass-data"
+          class="form-control"
+          type="date"
+          [max]="maxDate"
+          formControlName="dataAssegnazione"
+        />
+        @if (mode() === 'new') {
+          <div class="form-text">Se vuota: oggi.</div>
+        }
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label" for="ass-scadenza">Data di scadenza *</label>
+        <input
+          id="ass-scadenza"
+          class="form-control"
+          type="date"
+          formControlName="dataScadenza"
+          [class.is-invalid]="invalid('dataScadenza') || (submitted() && datesInvalid())"
+        />
+        @if (datesInvalid()) {
+          <div class="invalid-feedback">La scadenza non può precedere la data di assegnazione.</div>
+        } @else {
+          <div class="invalid-feedback">La scadenza è obbligatoria.</div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss()">
+      Annulla
+    </button>
+    <button type="submit" class="btn btn-brand">Salva</button>
+  </div>
+</form>

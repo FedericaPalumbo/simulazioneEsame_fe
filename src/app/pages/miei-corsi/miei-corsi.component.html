@@ -1,0 +1,118 @@
+<div class="app-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Area dipendente</div>
+        <h1 class="page-title">I miei corsi</h1>
+        <p class="page-subtitle">I corsi che ti sono stati assegnati, con scadenze e stato.</p>
+      </div>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+    }
+
+    @if (assegnazioni()) {
+      <div class="row g-3 mb-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label" for="f-stato">Stato</label>
+          <select id="f-stato" class="form-select" #stato (change)="setFilter('stato', stato.value)">
+            @for (option of statoOptions; track option.value) {
+              <option [value]="option.value" [selected]="filters().stato === option.value">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="f-categoria">Categoria</label>
+          <select id="f-categoria" class="form-select" #categoria
+                  (change)="setFilter('categoria', categoria.value)">
+            <option value="" [selected]="!filters().categoria">Tutte</option>
+            @for (c of categories(); track c) {
+              <option [value]="c" [selected]="filters().categoria === c">{{ c }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="f-dal">Scadenza dal</label>
+          <input id="f-dal" type="date" class="form-control" #dal
+                 [value]="filters().scadenzaDal" (change)="setFilter('scadenzaDal', dal.value)" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="f-al">Scadenza al</label>
+          <input id="f-al" type="date" class="form-control" #al
+                 [value]="filters().scadenzaAl" (change)="setFilter('scadenzaAl', al.value)" />
+        </div>
+        <div class="col-md-2 d-flex align-items-center justify-content-between">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+            Azzera
+          </button>
+          <span class="count">{{ visible().length }} / {{ assegnazioni()!.length }}</span>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Corso</th>
+              <th>Categoria</th>
+              <th>Durata</th>
+              <th>Assegnato il</th>
+              <th>Scadenza</th>
+              <th>Stato</th>
+              <th>Completato il</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of pageItems(); track a.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/miei-corsi', a.id]" class="fw-semibold text-decoration-none">
+                    {{ a.corso.titolo }}
+                  </a>
+                  @if (a.corso.obbligatorio) {
+                    <span class="badge text-bg-warning ms-1">Obbligatorio</span>
+                  }
+                </td>
+                <td>{{ a.corso.categoria }}</td>
+                <td>{{ a.corso.durataOre }} h</td>
+                <td>{{ a.dataAssegnazione | itDate }}</td>
+                <td>{{ a.dataScadenza | itDate }}</td>
+                <td><app-stato-badge [stato]="a.stato" /></td>
+                <td>{{ a.dataCompletamento | itDate }}</td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-outline-secondary btn-sm" [routerLink]="['/miei-corsi', a.id]">
+                    Dettaglio
+                  </a>
+                  @if (canComplete(a)) {
+                    <button type="button" class="btn btn-brand btn-sm ms-1" (click)="complete(a)">
+                      Completa
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state text-center py-4">Nessun corso trovato.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (visible().length) {
+        <app-pagination
+          [page]="page()"
+          [totalPages]="totalPages()"
+          (onPageChange)="page.set($event)"
+        />
+      }
+    }
+  </div>
+</div>

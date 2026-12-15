@@ -1,0 +1,139 @@
+<div class="app-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Area referente Academy</div>
+        <h1 class="page-title">Assegnazioni</h1>
+        <p class="page-subtitle">Chi deve fare quale corso, entro quando e a che punto è.</p>
+      </div>
+      <button type="button" class="btn btn-brand" [disabled]="!corsi() || !dipendenti()" (click)="openNew()">
+        Assegna corso
+      </button>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+    }
+    @if (warningMessage()) {
+      <div class="alert alert-warning" role="alert">{{ warningMessage() }}</div>
+    }
+
+    <div class="row g-3 mb-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label" for="f-dipendente">Dipendente</label>
+        <select id="f-dipendente" class="form-select" #dipendente
+                (change)="setFilter('dipendente', dipendente.value)">
+          <option value="" [selected]="!filters().dipendente">Tutti</option>
+          @for (d of dipendenti() ?? []; track d.id) {
+            <option [value]="d.id" [selected]="filters().dipendente === d.id">{{ d.fullName }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="f-corso">Corso</label>
+        <select id="f-corso" class="form-select" #corso (change)="setFilter('corso', corso.value)">
+          <option value="" [selected]="!filters().corso">Tutti</option>
+          @for (c of corsi() ?? []; track c.id) {
+            <option [value]="c.id" [selected]="filters().corso === c.id">{{ c.titolo }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="f-categoria">Categoria</label>
+        <select id="f-categoria" class="form-select" #categoria
+                (change)="setFilter('categoria', categoria.value)">
+          <option value="" [selected]="!filters().categoria">Tutte</option>
+          @for (c of categories(); track c) {
+            <option [value]="c" [selected]="filters().categoria === c">{{ c }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="f-stato">Stato</label>
+        <select id="f-stato" class="form-select" #stato (change)="setFilter('stato', stato.value)">
+          @for (option of statoOptions; track option.value) {
+            <option [value]="option.value" [selected]="filters().stato === option.value">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="f-dal">Scadenza dal</label>
+        <input id="f-dal" type="date" class="form-control" #dal
+               [value]="filters().scadenzaDal" (change)="setFilter('scadenzaDal', dal.value)" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="f-al">Scadenza al</label>
+        <input id="f-al" type="date" class="form-control" #al
+               [value]="filters().scadenzaAl" (change)="setFilter('scadenzaAl', al.value)" />
+      </div>
+      <div class="col-md-6 d-flex align-items-center justify-content-between">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+          Azzera filtri
+        </button>
+        @if (assegnazioni()) {
+          <span class="count">{{ assegnazioni()!.length }} assegnazioni</span>
+        }
+      </div>
+    </div>
+
+    @if (assegnazioni()) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Dipendente</th>
+              <th>Corso</th>
+              <th>Assegnato il</th>
+              <th>Scadenza</th>
+              <th>Stato</th>
+              <th>Completato il</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of pageItems(); track a.id) {
+              <tr>
+                <td>{{ a.dipendente.fullName }}</td>
+                <td>
+                  <div class="fw-semibold">{{ a.corso.titolo }}</div>
+                  <div class="text-muted small">{{ a.corso.categoria }}</div>
+                </td>
+                <td>{{ a.dataAssegnazione | itDate }}</td>
+                <td>{{ a.dataScadenza | itDate }}</td>
+                <td><app-stato-badge [stato]="a.stato" /></td>
+                <td>{{ a.dataCompletamento | itDate }}</td>
+                <td class="text-end text-nowrap">
+                  @if (isOpen(a)) {
+                    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="openEdit(a)">
+                      Modifica
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-sm ms-1" (click)="cancel(a)">
+                      Annulla
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state text-center py-4">Nessuna assegnazione trovata.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (assegnazioni()!.length) {
+        <app-pagination
+          [page]="page()"
+          [totalPages]="totalPages()"
+          (onPageChange)="page.set($event)"
+        />
+      }
+    }
+  </div>
+</div>

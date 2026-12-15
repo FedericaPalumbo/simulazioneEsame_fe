@@ -1,0 +1,119 @@
+<div class="app-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Area referente Academy</div>
+        <h1 class="page-title">Statistiche</h1>
+        <p class="page-subtitle">
+          Avanzamento della formazione per mese di assegnazione e categoria (le assegnazioni
+          annullate non contano).
+        </p>
+      </div>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <div class="row g-3 mb-4 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label" for="f-dal">Dal mese</label>
+        <input id="f-dal" type="month" class="form-control" #dal
+               [value]="filters().meseDal" (change)="setFilter('meseDal', dal.value)" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="f-al">Al mese</label>
+        <input id="f-al" type="month" class="form-control" #al
+               [value]="filters().meseAl" (change)="setFilter('meseAl', al.value)" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="f-categoria">Categoria</label>
+        <select id="f-categoria" class="form-select" #categoria
+                (change)="setFilter('categoria', categoria.value)">
+          <option value="" [selected]="!filters().categoria">Tutte</option>
+          @for (c of categories(); track c) {
+            <option [value]="c" [selected]="filters().categoria === c">{{ c }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="f-dipendente">Dipendente</label>
+        <select id="f-dipendente" class="form-select" #dipendente
+                (change)="setFilter('dipendente', dipendente.value)">
+          <option value="" [selected]="!filters().dipendente">Tutti</option>
+          @for (d of dipendenti(); track d.id) {
+            <option [value]="d.id" [selected]="filters().dipendente === d.id">{{ d.fullName }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+          Azzera
+        </button>
+      </div>
+    </div>
+
+    @if (righe()) {
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Corsi assegnati</div>
+            <div class="fs-2 fw-semibold">{{ totali().assegnazioni }}</div>
+          </div></div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Corsi completati</div>
+            <div class="fs-2 fw-semibold text-success">{{ totali().completamenti }}</div>
+          </div></div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Completamento complessivo</div>
+            <div class="fs-2 fw-semibold text-primary">{{ round(totali().percentuale) }}%</div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Mese</th>
+              <th>Categoria</th>
+              <th class="text-end">Assegnati</th>
+              <th class="text-end">Completati</th>
+              <th style="min-width: 200px">Completamento</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of righe(); track r.mese + r.categoria) {
+              <tr>
+                <td>{{ monthLabel(r.mese) }}</td>
+                <td>{{ r.categoria }}</td>
+                <td class="text-end">{{ r.numeroAssegnazioni }}</td>
+                <td class="text-end">{{ r.numeroCompletamenti }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" role="progressbar"
+                         [attr.aria-valuenow]="r.percentualeCompletamento"
+                         aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar" [style.width.%]="r.percentualeCompletamento"></div>
+                    </div>
+                    <span class="small text-nowrap">{{ round(r.percentualeCompletamento) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state text-center py-4">
+                  Nessun dato per i filtri selezionati.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

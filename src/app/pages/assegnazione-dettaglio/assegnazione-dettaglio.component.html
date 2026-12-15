@@ -1,0 +1,55 @@
+<div class="app-page">
+  <div class="page-container">
+    <a routerLink="/miei-corsi" class="text-decoration-none">&larr; Torna ai miei corsi</a>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger mt-3" role="alert">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert-success mt-3" role="status">{{ successMessage() }}</div>
+    }
+
+    @if (assegnazione(); as a) {
+      <header class="page-header mt-3">
+        <div>
+          <div class="eyebrow">{{ a.corso.categoria }}</div>
+          <h1 class="page-title">{{ a.corso.titolo }}</h1>
+          <p class="page-subtitle">
+            <app-stato-badge [stato]="a.stato" />
+            @if (a.corso.obbligatorio) {
+              <span class="badge text-bg-warning ms-1">Obbligatorio</span>
+            }
+          </p>
+        </div>
+        @if (canComplete(a)) {
+          <button type="button" class="btn btn-brand" (click)="complete(a)">
+            Segna come completato
+          </button>
+        }
+      </header>
+
+      <div class="card">
+        <div class="card-body">
+          <p>{{ a.corso.descrizione || 'Nessuna descrizione disponibile.' }}</p>
+          <dl class="row mb-0">
+            <dt class="col-sm-3">Durata prevista</dt>
+            <dd class="col-sm-9">{{ a.corso.durataOre }} ore</dd>
+            <dt class="col-sm-3">Data di assegnazione</dt>
+            <dd class="col-sm-9">{{ a.dataAssegnazione | itDate }}</dd>
+            <dt class="col-sm-3">Data di scadenza</dt>
+            <dd class="col-sm-9" [class.text-danger]="a.scaduta">
+              {{ a.dataScadenza | itDate }}
+              @if (a.scaduta) {
+                <span class="small">(scaduto)</span>
+              }
+            </dd>
+            @if (a.dataCompletamento) {
+              <dt class="col-sm-3">Completato il</dt>
+              <dd class="col-sm-9">{{ a.dataCompletamento | itDate }}</dd>
+            }
+          </dl>
+        </div>
+      </div>
+    }
+  </div>
+</div>

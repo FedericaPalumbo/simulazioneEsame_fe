@@ -1,0 +1,116 @@
+<div class="app-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Area referente Academy</div>
+        <h1 class="page-title">Catalogo corsi</h1>
+        <p class="page-subtitle">Tutti i corsi dell'Academy, anche quelli creati da altri referenti.</p>
+      </div>
+      <button type="button" class="btn btn-brand" (click)="openForm()">Nuovo corso</button>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+    }
+    @if (warningMessage()) {
+      <div class="alert alert-warning" role="alert">{{ warningMessage() }}</div>
+    }
+
+    <div class="row g-3 mb-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label" for="f-categoria">Categoria</label>
+        <select id="f-categoria" class="form-select" #categoria
+                (change)="setFilter('categoria', categoria.value)">
+          <option value="" [selected]="!filters().categoria">Tutte</option>
+          @for (c of categories(); track c) {
+            <option [value]="c" [selected]="filters().categoria === c">{{ c }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="f-attivo">Stato</label>
+        <select id="f-attivo" class="form-select" #attivo (change)="setFilter('attivo', attivo.value)">
+          <option value="" [selected]="filters().attivo === ''">Tutti</option>
+          <option value="true" [selected]="filters().attivo === 'true'">Attivi</option>
+          <option value="false" [selected]="filters().attivo === 'false'">Non attivi</option>
+        </select>
+      </div>
+      <div class="col-md-4 d-flex align-items-center justify-content-between">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+          Azzera filtri
+        </button>
+        @if (corsi()) {
+          <span class="count">{{ corsi()!.length }} corsi</span>
+        }
+      </div>
+    </div>
+
+    @if (corsi()) {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Titolo</th>
+              <th>Categoria</th>
+              <th>Durata</th>
+              <th>Obbligatorio</th>
+              <th>Stato</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of pageItems(); track c.id) {
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ c.titolo }}</div>
+                  @if (c.descrizione) {
+                    <div class="text-muted small">{{ c.descrizione }}</div>
+                  }
+                  @if (c.createdBy) {
+                    <div class="text-muted small">Creato da {{ c.createdBy.fullName }}</div>
+                  }
+                </td>
+                <td>{{ c.categoria }}</td>
+                <td>{{ c.durataOre }} h</td>
+                <td>{{ c.obbligatorio ? 'Sì' : 'No' }}</td>
+                <td>
+                  <span class="badge" [class]="c.attivo ? 'text-bg-success' : 'text-bg-secondary'">
+                    {{ c.attivo ? 'Attivo' : 'Non attivo' }}
+                  </span>
+                </td>
+                <td class="text-end text-nowrap">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="openForm(c)">
+                    Modifica
+                  </button>
+                  @if (c.attivo) {
+                    <button type="button" class="btn btn-outline-warning btn-sm ms-1" (click)="disattiva(c)">
+                      Disattiva
+                    </button>
+                  }
+                  <button type="button" class="btn btn-outline-danger btn-sm ms-1" (click)="elimina(c)">
+                    Elimina
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-state text-center py-4">Nessun corso trovato.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (corsi()!.length) {
+        <app-pagination
+          [page]="page()"
+          [totalPages]="totalPages()"
+          (onPageChange)="page.set($event)"
+        />
+      }
+    }
+  </div>
+</div>

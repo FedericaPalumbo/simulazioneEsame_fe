@@ -1,0 +1,105 @@
+<div class="app-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Dashboard</div>
+        <h1 class="page-title">Ciao, {{ user()?.firstName }}</h1>
+        <p class="page-subtitle">
+          @if (isReferente()) {
+            Panoramica della formazione interna e accesso alla gestione Academy.
+          } @else {
+            I tuoi percorsi formativi e le prossime scadenze.
+          }
+        </p>
+      </div>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+    }
+
+    @if (counts(); as c) {
+      <div class="row g-3 mb-4">
+        @if (isReferente()) {
+          <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Assegnazioni totali</div>
+              <div class="fs-2 fw-semibold">{{ c.totale }}</div>
+            </div></div>
+          </div>
+        }
+        <div class="col-6 col-lg-3">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">In corso</div>
+            <div class="fs-2 fw-semibold text-primary">{{ c.assegnati }}</div>
+          </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Scaduti</div>
+            <div class="fs-2 fw-semibold text-danger">{{ c.scaduti }}</div>
+          </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Completati</div>
+            <div class="fs-2 fw-semibold text-success">{{ c.completati }}</div>
+          </div></div>
+        </div>
+      </div>
+    }
+
+    @if (isReferente()) {
+      <h2 class="h5 mb-3">Gestione Academy</h2>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+          <a class="card h-100 text-decoration-none" routerLink="/catalogo"><div class="card-body">
+            <h3 class="h6">Catalogo corsi</h3>
+            <p class="text-muted small mb-0">Crea, modifica e disattiva i corsi interni.</p>
+          </div></a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card h-100 text-decoration-none" routerLink="/assegnazioni"><div class="card-body">
+            <h3 class="h6">Assegnazioni</h3>
+            <p class="text-muted small mb-0">Assegna corsi ai dipendenti e segui le scadenze.</p>
+          </div></a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card h-100 text-decoration-none" routerLink="/statistiche"><div class="card-body">
+            <h3 class="h6">Statistiche</h3>
+            <p class="text-muted small mb-0">Completamenti per mese e categoria.</p>
+          </div></a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a class="card h-100 text-decoration-none" routerLink="/users"><div class="card-body">
+            <h3 class="h6">Utenti</h3>
+            <p class="text-muted small mb-0">Elenco di dipendenti e referenti.</p>
+          </div></a>
+        </div>
+      </div>
+    } @else {
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Da completare</h2>
+        <a class="btn btn-brand btn-sm" routerLink="/miei-corsi">Tutti i miei corsi</a>
+      </div>
+      @if (assegnazioni()) {
+        <div class="list-group">
+          @for (a of urgenti(); track a.id) {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+               [routerLink]="['/miei-corsi', a.id]">
+              <span>
+                <strong>{{ a.corso.titolo }}</strong>
+                <span class="text-muted small d-block">
+                  {{ a.corso.categoria }} · scadenza {{ a.dataScadenza | itDate }}
+                </span>
+              </span>
+              <app-stato-badge [stato]="a.stato" />
+            </a>
+          } @empty {
+            <div class="list-group-item text-muted">Non hai corsi da completare. 🎉</div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

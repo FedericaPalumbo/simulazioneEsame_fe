@@ -1,0 +1,108 @@
+<div class="modal-header">
+  <h2 class="modal-title fs-5">{{ editing() ? 'Modifica corso' : 'Nuovo corso' }}</h2>
+  <button type="button" class="btn-close" aria-label="Chiudi" (click)="activeModal.dismiss()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="modal-body">
+    <div class="mb-3">
+      <label class="form-label" for="corso-titolo">Titolo *</label>
+      <input
+        id="corso-titolo"
+        class="form-control"
+        formControlName="titolo"
+        [class.is-invalid]="invalid('titolo')"
+      />
+      <div class="invalid-feedback">Il titolo è obbligatorio.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="corso-descrizione">Descrizione</label>
+      <textarea
+        id="corso-descrizione"
+        class="form-control"
+        rows="3"
+        formControlName="descrizione"
+      ></textarea>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-sm-7">
+        <label class="form-label" for="corso-categoria">Categoria *</label>
+        <input
+          id="corso-categoria"
+          class="form-control"
+          list="corso-categorie"
+          formControlName="categoria"
+          [class.is-invalid]="invalid('categoria')"
+        />
+        <datalist id="corso-categorie">
+          @for (categoria of categories(); track categoria) {
+            <option [value]="categoria"></option>
+          }
+        </datalist>
+        <div class="invalid-feedback">La categoria è obbligatoria.</div>
+      </div>
+      <div class="col-sm-5">
+        <label class="form-label" for="corso-durata">Durata (ore) *</label>
+        <input
+          id="corso-durata"
+          class="form-control"
+          type="number"
+          min="0"
+          step="0.5"
+          formControlName="durataOre"
+          [class.is-invalid]="invalid('durataOre')"
+        />
+        <div class="invalid-feedback">La durata deve essere maggiore di zero.</div>
+      </div>
+    </div>
+
+    <div class="form-check mb-2">
+      <input
+        id="corso-obbligatorio"
+        class="form-check-input"
+        type="checkbox"
+        formControlName="obbligatorio"
+      />
+      <label class="form-check-label" for="corso-obbligatorio">Corso obbligatorio</label>
+    </div>
+    <div class="form-check">
+      <input id="corso-attivo" class="form-check-input" type="checkbox" formControlName="attivo" />
+      <label class="form-check-label" for="corso-attivo">
+        Corso attivo (assegnabile ai dipendenti)
+      </label>
+    </div>
+
+    @if (canAssign()) {
+      <hr />
+      <h3 class="h6">
+        Assegna subito ai dipendenti <span class="text-muted fw-normal">(facoltativo)</span>
+      </h3>
+      <app-dipendenti-picker [dipendenti]="dipendenti()" [(selected)]="selected" />
+      @if (selected().length) {
+        <div class="mt-3">
+          <label class="form-label" for="corso-scadenza">Data di scadenza *</label>
+          <input
+            id="corso-scadenza"
+            class="form-control"
+            type="date"
+            [min]="minDate"
+            formControlName="dataScadenza"
+            [class.is-invalid]="submitted() && !!assignError()"
+          />
+        </div>
+      }
+      @if (submitted() && assignError()) {
+        <div class="text-danger small mt-2">{{ assignError() }}</div>
+      }
+    }
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss()">
+      Annulla
+    </button>
+    <button type="submit" class="btn btn-brand">Salva</button>
+  </div>
+</form>
