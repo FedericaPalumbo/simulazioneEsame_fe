@@ -17,6 +17,9 @@ import { errorMessage } from '../../utils/http-error';
 const MESI_BREVI = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
 const DONUT_RADIUS = 70;
 const DONUT_LENGTH = 2 * Math.PI * DONUT_RADIUS;
+const RING_RADIUS = 78;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+const MAX_CORSI_TABELLA = 5;
 
 /* Dashboard dopo il login: contatori e scorciatoie coerenti con il ruolo.
 Il dipendente vede le proprie assegnazioni (stessa api, filtra il backend).
@@ -100,6 +103,71 @@ export class DashboardComponent {
       .sort((a, b) => a.dataScadenza.localeCompare(b.dataScadenza))
       .slice(0, 5),
   );
+
+  // ---------- dashboard del dipendente ----------
+
+  // tutti i corsi ancora da completare (in corso o scaduti), per scadenza
+  private daCompletare = computed(() =>
+    (this.assegnazioni() ?? [])
+      .filter((a) => a.stato === 'assegnato' || a.stato === 'scaduto')
+      .sort((a, b) => a.dataScadenza.localeCompare(b.dataScadenza)),
+  );
+
+  // nella tabella finale solo i primi 5 corsi ancora da completare
+  corsiTabella = computed(() => this.daCompletare().slice(0, MAX_CORSI_TABELLA));
+  altriCorsi = computed(() => Math.max(0, this.daCompletare().length - MAX_CORSI_TABELLA));
+  corsoDaRiprendere = computed(() => this.daCompletare()[0] ?? null);
+
+  empStats = computed(() => {
+    const list = this.assegnazioni();
+    if (!list) return null;
+    const attive = list.filter((a) => a.stato !== 'annullato');
+    const completati = attive.filter((a) => a.stato === 'completato');
+    const oggi = new Date();
+    const oreTotali = completati.reduce((tot, a) => tot + (a.corso.durataOre ?? 0), 0);
+    const oreMese = completati
+      .filter((a) => {
+        const d = a.dataCompletamento ? new Date(a.dataCompletamento) : null;
+        return !!d && d.getMonth() === oggi.getMonth() && d.getFullYear() === oggi.getFullYear();
+      })
+      .reduce((tot, a) => tot + (a.corso.durataOre ?? 0), 0);
+    const prossima = this.daCompletare()[0] ?? null;
+    return {
+      assegnati: attive.length,
+      daCompletare: this.daCompletare().length,
+      completati: completati.length,
+      oreTotali,
+      oreMese,
+      perc: attive.length ? Math.round((completati.length / attive.length) * 100) : 0,
+      prossima,
+      giorni: prossima ? this.giorniA(prossima.dataScadenza) : null,
+    };
+  });
+
+  // anello di avanzamento del banner
+  ring = computed(() => {
+    const s = this.empStats();
+    if (!s) return null;
+    const length = (s.perc / 100) * RING_LENGTH;
+    return { raggio: RING_RADIUS, dash: `${length} ${RING_LENGTH - length}`, perc: s.perc };
+  });
+
+  giorniA(data: string): number {
+    const oggi = new Date();
+    oggi.setHours(0, 0, 0, 0);
+    const scad = new Date(data);
+    scad.setHours(0, 0, 0, 0);
+    return Math.round((scad.getTime() - oggi.getTime()) / 86400000);
+  }
+
+  // etichetta e colore della scadenza di una riga della tabella
+  scadenzaInfo(a: Assegnazione): { testo: string; classe: string } {
+    const g = this.giorniA(a.dataScadenza);
+    if (g < 0) return { testo: `Scaduto da ${-g} gg`, classe: 'late' };
+    if (g === 0) return { testo: 'Scade oggi', classe: 'late' };
+    if (g <= 7) return { testo: `Tra ${g} gg`, classe: 'soon' };
+    return { testo: `Tra ${g} gg`, classe: 'ok' };
+  }
 
   // ---------- dashboard del referente ----------
 

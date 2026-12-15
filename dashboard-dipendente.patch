@@ -1,0 +1,311 @@
+diff --git a/src/app/pages/dashboard/dashboard.component.css b/src/app/pages/dashboard/dashboard.component.css
+index 4d7908f..102497d 100644
+--- a/src/app/pages/dashboard/dashboard.component.css
++++ b/src/app/pages/dashboard/dashboard.component.css
+@@ -80,3 +80,43 @@ a.recent-row:hover { background: var(--brand-bg); }
+   .course, .due { grid-column: 1; }
+   .chev { display: none; }
+ }
++
++/* ================= dashboard del dipendente ================= */
++.emp-hero { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 1.5rem; padding: 2.5rem; overflow: hidden; color: #fff; background: linear-gradient(120deg, var(--brand-navy-dark) 0%, var(--brand-navy) 55%, #2f5b92 100%); border-radius: 1.5rem; box-shadow: 0 14px 34px rgba(22, 54, 95, 0.22); }
++.hero-shape { position: absolute; border-radius: 50%; pointer-events: none; }
++.hero-shape-1 { top: -7rem; right: -4rem; width: 20rem; height: 20rem; background: radial-gradient(circle, rgba(242, 107, 91, 0.35), transparent 70%); }
++.hero-shape-2 { bottom: -6rem; left: 30%; width: 16rem; height: 16rem; border: 1px solid rgba(219, 232, 246, 0.25); }
++.hero-text { position: relative; flex: 1 1 22rem; }
++.hero-eyebrow { margin-bottom: 0.6rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brand-soft); }
++.hero-title { margin: 0 0 0.6rem; font-size: clamp(1.9rem, 4.5vw, 2.7rem); font-weight: 700; letter-spacing: -0.03em; }
++.hero-sub { max-width: 34rem; margin: 0 0 1.5rem; color: var(--brand-soft); }
++.hero-sub strong { color: #fff; }
++.hero-cta { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1.3rem; font-weight: 700; color: var(--brand-navy); text-decoration: none; background: #fff; border-radius: 0.8rem; transition: transform 0.15s, box-shadow 0.15s; }
++.hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
++.hero-ring { position: relative; flex: none; width: 190px; margin: 0 auto; }
++.hero-ring svg { display: block; transform: rotate(-90deg); }
++.hero-ring circle { fill: none; stroke-width: 16; }
++.ring-track { stroke: rgba(219, 232, 246, 0.25); }
++.ring-arc { stroke: #fff; stroke-linecap: round; animation: ring-in 1s ease-out both; }
++@keyframes ring-in { from { stroke-dasharray: 0 999; } }
++.ring-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
++.ring-center strong { font-size: 2.4rem; line-height: 1; }
++.ring-center small { font-size: 0.75rem; color: var(--brand-soft); }
++.text-late { color: var(--brand-coral); }
++.kpi-note { overflow: hidden; max-width: 11rem; text-overflow: ellipsis; white-space: nowrap; }
++
++.emp-row { display: grid; grid-template-columns: 2.6fr 1.3fr 0.7fr 1.3fr 1fr 1.5rem; align-items: center; gap: 1rem; padding: 0.9rem 0; color: inherit; text-decoration: none; border-top: 1px solid var(--brand-border); }
++a.emp-row:hover { background: var(--brand-bg); }
++.course-icon { display: grid; flex: none; place-items: center; width: 2.6rem; height: 2.6rem; font-weight: 700; color: var(--brand-navy); background: var(--brand-soft); border-radius: 0.8rem; }
++.cat-chip { display: inline-block; padding: 0.2rem 0.7rem; font-size: 0.78rem; color: var(--brand-navy); background: #eef4fb; border-radius: 999px; }
++.due-chip { display: inline-block; padding: 0.2rem 0.7rem; font-size: 0.78rem; font-weight: 600; border-radius: 999px; }
++.due-chip.ok { color: var(--green); background: var(--soft-green); }
++.due-chip.soon { color: #b36b00; background: #fff3dc; }
++.due-chip.late { color: var(--brand-coral); background: var(--soft-coral); }
++.due-date { display: block; margin-top: 0.2rem; font-size: 0.7rem; color: var(--brand-muted); }
++.more-link { display: block; padding-top: 1rem; font-size: 0.9rem; font-weight: 600; text-align: center; color: var(--brand-coral); text-decoration: none; border-top: 1px solid var(--brand-border); }
++@media (max-width: 767px) {
++  .emp-hero { padding: 1.75rem; }
++  .emp-row { grid-template-columns: 1fr auto; }
++  .emp-row .course, .emp-row .due { display: none; }
++}
+diff --git a/src/app/pages/dashboard/dashboard.component.html b/src/app/pages/dashboard/dashboard.component.html
+index 7624219..45874cb 100644
+--- a/src/app/pages/dashboard/dashboard.component.html
++++ b/src/app/pages/dashboard/dashboard.component.html
+@@ -164,62 +164,128 @@
+       }
+     } @else {
+       <!-- ================= dashboard del dipendente ================= -->
+-      <header class="page-header">
+-        <div>
+-          <div class="eyebrow">Dashboard</div>
+-          <h1 class="page-title">Ciao, {{ user()?.firstName }}</h1>
+-          <p class="page-subtitle">I tuoi percorsi formativi e le prossime scadenze.</p>
+-        </div>
+-      </header>
+-
+       @if (errorMessage()) {
+         <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+       }
+ 
+-      @if (counts(); as c) {
+-        <div class="row g-3 mb-4">
+-          <div class="col-6 col-lg-4">
+-            <div class="card h-100"><div class="card-body">
+-              <div class="text-muted small">In corso</div>
+-              <div class="fs-2 fw-semibold text-primary">{{ c.assegnati }}</div>
+-            </div></div>
++      @if (empStats(); as s) {
++        <!-- banner con anello di avanzamento -->
++        <section class="emp-hero">
++          <span class="hero-shape hero-shape-1"></span>
++          <span class="hero-shape hero-shape-2"></span>
++          <div class="hero-text">
++            <div class="hero-eyebrow">Il tuo percorso</div>
++            <h1 class="hero-title">{{ saluto() }}, {{ user()?.firstName }}</h1>
++            <p class="hero-sub">
++              Continua a investire nelle tue competenze. Hai completato
++              <strong>{{ s.completati }} corsi su {{ s.assegnati }}</strong>.
++            </p>
++            <a class="hero-cta" [routerLink]="corsoDaRiprendere() ? ['/miei-corsi', corsoDaRiprendere()!.id] : ['/miei-corsi']">
++              Riprendi a imparare <span aria-hidden="true">→</span>
++            </a>
+           </div>
+-          <div class="col-6 col-lg-4">
+-            <div class="card h-100"><div class="card-body">
+-              <div class="text-muted small">Scaduti</div>
+-              <div class="fs-2 fw-semibold text-danger">{{ c.scaduti }}</div>
+-            </div></div>
++          @if (ring(); as r) {
++            <div class="hero-ring" role="img" [attr.aria-label]="'Completamento ' + r.perc + '%'">
++              <svg viewBox="0 0 180 180">
++                <circle class="ring-track" cx="90" cy="90" [attr.r]="r.raggio" />
++                <circle class="ring-arc" cx="90" cy="90" [attr.r]="r.raggio" [attr.stroke-dasharray]="r.dash" />
++              </svg>
++              <div class="ring-center">
++                <strong>{{ r.perc }}%</strong>
++                <small>completato</small>
++              </div>
++            </div>
++          }
++        </section>
++
++        <!-- statistiche -->
++        <section class="kpi-grid">
++          <article class="kpi">
++            <span class="kpi-icon navy">
++              <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zm2 14h13M8 7h7"/></svg>
++            </span>
++            <div>
++              <div class="kpi-label">Corsi assegnati</div>
++              <div class="kpi-value">{{ s.assegnati }}</div>
++              <div class="kpi-note">{{ s.daCompletare }} ancora da completare</div>
++            </div>
++          </article>
++          <article class="kpi">
++            <span class="kpi-icon soft">
++              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
++            </span>
++            <div>
++              <div class="kpi-label">Ore di formazione</div>
++              <div class="kpi-value">{{ s.oreTotali }}h</div>
++              <div class="kpi-note">+{{ s.oreMese }}h questo mese</div>
++            </div>
++          </article>
++          <article class="kpi">
++            <span class="kpi-icon green">
++              <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
++            </span>
++            <div>
++              <div class="kpi-label">Corsi completati</div>
++              <div class="kpi-value">{{ s.completati }}</div>
++              <div class="kpi-note">{{ s.completati ? 'Ottimo lavoro' : 'Inizia il tuo primo corso' }}</div>
++            </div>
++          </article>
++          <article class="kpi">
++            <span class="kpi-icon coral">
++              <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
++            </span>
++            <div>
++              <div class="kpi-label">Prossima scadenza</div>
++              @if (s.prossima; as p) {
++                <div class="kpi-value" [class.text-late]="s.giorni! < 0">
++                  {{ s.giorni! < 0 ? -s.giorni! + ' gg fa' : s.giorni + ' gg' }}
++                </div>
++                <div class="kpi-note">{{ p.corso.titolo }}</div>
++              } @else {
++                <div class="kpi-value">—</div>
++                <div class="kpi-note">Nessuna scadenza</div>
++              }
++            </div>
++          </article>
++        </section>
++
++        <!-- corsi da completare: solo i primi 5 per scadenza -->
++        <section class="panel recent">
++          <div class="recent-head">
++            <div>
++              <h2 class="panel-title">Continua da dove hai lasciato</h2>
++              <p class="panel-sub mb-0">I tuoi corsi ancora da completare, dalla scadenza più vicina</p>
++            </div>
++            <a routerLink="/miei-corsi" class="see-all">Tutti i corsi →</a>
+           </div>
+-          <div class="col-6 col-lg-4">
+-            <div class="card h-100"><div class="card-body">
+-              <div class="text-muted small">Completati</div>
+-              <div class="fs-2 fw-semibold text-success">{{ c.completati }}</div>
+-            </div></div>
++          <div class="emp-row recent-cols">
++            <span>Corso</span><span>Categoria</span><span>Durata</span><span>Scadenza</span><span>Stato</span><span></span>
+           </div>
+-        </div>
+-      }
+-
+-      <div class="d-flex justify-content-between align-items-center mb-3">
+-        <h2 class="h5 mb-0">Da completare</h2>
+-        <a class="btn btn-brand btn-sm" routerLink="/miei-corsi">Tutti i miei corsi</a>
+-      </div>
+-      @if (assegnazioni()) {
+-        <div class="list-group">
+-          @for (a of urgenti(); track a.id) {
+-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+-               [routerLink]="['/miei-corsi', a.id]">
+-              <span>
+-                <strong>{{ a.corso.titolo }}</strong>
+-                <span class="text-muted small d-block">
+-                  {{ a.corso.categoria }} · scadenza {{ a.dataScadenza | itDate }}
++          @for (a of corsiTabella(); track a.id) {
++            <a class="emp-row" [routerLink]="['/miei-corsi', a.id]">
++              <span class="who">
++                <span class="course-icon">{{ a.corso.categoria.charAt(0).toUpperCase() }}</span>
++                <span>
++                  <strong>{{ a.corso.titolo }}</strong>
++                  <small>{{ a.corso.obbligatorio ? 'Obbligatorio' : 'Facoltativo' }}</small>
+                 </span>
+               </span>
+-              <app-stato-badge [stato]="a.stato" />
++              <span class="course"><span class="cat-chip">{{ a.corso.categoria }}</span></span>
++              <span class="due">{{ a.corso.durataOre }}h</span>
++              <span>
++                <span class="due-chip" [class]="'due-chip ' + scadenzaInfo(a).classe">{{ scadenzaInfo(a).testo }}</span>
++                <small class="due-date">{{ a.dataScadenza | itDate }}</small>
++              </span>
++              <span><app-stato-badge [stato]="a.stato" /></span>
++              <span class="chev">›</span>
+             </a>
+           } @empty {
+-            <div class="list-group-item text-muted">Non hai corsi da completare.</div>
++            <p class="panel-empty">Non hai corsi da completare. Ottimo lavoro!</p>
+           }
+-        </div>
++          @if (altriCorsi() > 0) {
++            <a routerLink="/miei-corsi" class="more-link">+ altri {{ altriCorsi() }} corsi da completare</a>
++          }
++        </section>
+       }
+     }
+   </div>
+diff --git a/src/app/pages/dashboard/dashboard.component.ts b/src/app/pages/dashboard/dashboard.component.ts
+index 6ae0ddd..a752864 100644
+--- a/src/app/pages/dashboard/dashboard.component.ts
++++ b/src/app/pages/dashboard/dashboard.component.ts
+@@ -17,6 +17,9 @@ import { errorMessage } from '../../utils/http-error';
+ const MESI_BREVI = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+ const DONUT_RADIUS = 70;
+ const DONUT_LENGTH = 2 * Math.PI * DONUT_RADIUS;
++const RING_RADIUS = 78;
++const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
++const MAX_CORSI_TABELLA = 5;
+ 
+ /* Dashboard dopo il login: contatori e scorciatoie coerenti con il ruolo.
+ Il dipendente vede le proprie assegnazioni (stessa api, filtra il backend).
+@@ -101,6 +104,71 @@ export class DashboardComponent {
+       .slice(0, 5),
+   );
+ 
++  // ---------- dashboard del dipendente ----------
++
++  // tutti i corsi ancora da completare (in corso o scaduti), per scadenza
++  private daCompletare = computed(() =>
++    (this.assegnazioni() ?? [])
++      .filter((a) => a.stato === 'assegnato' || a.stato === 'scaduto')
++      .sort((a, b) => a.dataScadenza.localeCompare(b.dataScadenza)),
++  );
++
++  // nella tabella finale solo i primi 5 corsi ancora da completare
++  corsiTabella = computed(() => this.daCompletare().slice(0, MAX_CORSI_TABELLA));
++  altriCorsi = computed(() => Math.max(0, this.daCompletare().length - MAX_CORSI_TABELLA));
++  corsoDaRiprendere = computed(() => this.daCompletare()[0] ?? null);
++
++  empStats = computed(() => {
++    const list = this.assegnazioni();
++    if (!list) return null;
++    const attive = list.filter((a) => a.stato !== 'annullato');
++    const completati = attive.filter((a) => a.stato === 'completato');
++    const oggi = new Date();
++    const oreTotali = completati.reduce((tot, a) => tot + (a.corso.durataOre ?? 0), 0);
++    const oreMese = completati
++      .filter((a) => {
++        const d = a.dataCompletamento ? new Date(a.dataCompletamento) : null;
++        return !!d && d.getMonth() === oggi.getMonth() && d.getFullYear() === oggi.getFullYear();
++      })
++      .reduce((tot, a) => tot + (a.corso.durataOre ?? 0), 0);
++    const prossima = this.daCompletare()[0] ?? null;
++    return {
++      assegnati: attive.length,
++      daCompletare: this.daCompletare().length,
++      completati: completati.length,
++      oreTotali,
++      oreMese,
++      perc: attive.length ? Math.round((completati.length / attive.length) * 100) : 0,
++      prossima,
++      giorni: prossima ? this.giorniA(prossima.dataScadenza) : null,
++    };
++  });
++
++  // anello di avanzamento del banner
++  ring = computed(() => {
++    const s = this.empStats();
++    if (!s) return null;
++    const length = (s.perc / 100) * RING_LENGTH;
++    return { raggio: RING_RADIUS, dash: `${length} ${RING_LENGTH - length}`, perc: s.perc };
++  });
++
++  giorniA(data: string): number {
++    const oggi = new Date();
++    oggi.setHours(0, 0, 0, 0);
++    const scad = new Date(data);
++    scad.setHours(0, 0, 0, 0);
++    return Math.round((scad.getTime() - oggi.getTime()) / 86400000);
++  }
++
++  // etichetta e colore della scadenza di una riga della tabella
++  scadenzaInfo(a: Assegnazione): { testo: string; classe: string } {
++    const g = this.giorniA(a.dataScadenza);
++    if (g < 0) return { testo: `Scaduto da ${-g} gg`, classe: 'late' };
++    if (g === 0) return { testo: 'Scade oggi', classe: 'late' };
++    if (g <= 7) return { testo: `Tra ${g} gg`, classe: 'soon' };
++    return { testo: `Tra ${g} gg`, classe: 'ok' };
++  }
++
+   // ---------- dashboard del referente ----------
+ 
+   saluto = computed(() => {

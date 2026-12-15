@@ -164,62 +164,128 @@
       }
     } @else {
       <!-- ================= dashboard del dipendente ================= -->
-      <header class="page-header">
-        <div>
-          <div class="eyebrow">Dashboard</div>
-          <h1 class="page-title">Ciao, {{ user()?.firstName }}</h1>
-          <p class="page-subtitle">I tuoi percorsi formativi e le prossime scadenze.</p>
-        </div>
-      </header>
-
       @if (errorMessage()) {
         <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
       }
 
-      @if (counts(); as c) {
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-lg-4">
-            <div class="card h-100"><div class="card-body">
-              <div class="text-muted small">In corso</div>
-              <div class="fs-2 fw-semibold text-primary">{{ c.assegnati }}</div>
-            </div></div>
+      @if (empStats(); as s) {
+        <!-- banner con anello di avanzamento -->
+        <section class="emp-hero">
+          <span class="hero-shape hero-shape-1"></span>
+          <span class="hero-shape hero-shape-2"></span>
+          <div class="hero-text">
+            <div class="hero-eyebrow">Il tuo percorso</div>
+            <h1 class="hero-title">{{ saluto() }}, {{ user()?.firstName }}</h1>
+            <p class="hero-sub">
+              Continua a investire nelle tue competenze. Hai completato
+              <strong>{{ s.completati }} corsi su {{ s.assegnati }}</strong>.
+            </p>
+            <a class="hero-cta" [routerLink]="corsoDaRiprendere() ? ['/miei-corsi', corsoDaRiprendere()!.id] : ['/miei-corsi']">
+              Riprendi a imparare <span aria-hidden="true">→</span>
+            </a>
           </div>
-          <div class="col-6 col-lg-4">
-            <div class="card h-100"><div class="card-body">
-              <div class="text-muted small">Scaduti</div>
-              <div class="fs-2 fw-semibold text-danger">{{ c.scaduti }}</div>
-            </div></div>
-          </div>
-          <div class="col-6 col-lg-4">
-            <div class="card h-100"><div class="card-body">
-              <div class="text-muted small">Completati</div>
-              <div class="fs-2 fw-semibold text-success">{{ c.completati }}</div>
-            </div></div>
-          </div>
-        </div>
-      }
+          @if (ring(); as r) {
+            <div class="hero-ring" role="img" [attr.aria-label]="'Completamento ' + r.perc + '%'">
+              <svg viewBox="0 0 180 180">
+                <circle class="ring-track" cx="90" cy="90" [attr.r]="r.raggio" />
+                <circle class="ring-arc" cx="90" cy="90" [attr.r]="r.raggio" [attr.stroke-dasharray]="r.dash" />
+              </svg>
+              <div class="ring-center">
+                <strong>{{ r.perc }}%</strong>
+                <small>completato</small>
+              </div>
+            </div>
+          }
+        </section>
 
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 mb-0">Da completare</h2>
-        <a class="btn btn-brand btn-sm" routerLink="/miei-corsi">Tutti i miei corsi</a>
-      </div>
-      @if (assegnazioni()) {
-        <div class="list-group">
-          @for (a of urgenti(); track a.id) {
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-               [routerLink]="['/miei-corsi', a.id]">
-              <span>
-                <strong>{{ a.corso.titolo }}</strong>
-                <span class="text-muted small d-block">
-                  {{ a.corso.categoria }} · scadenza {{ a.dataScadenza | itDate }}
+        <!-- statistiche -->
+        <section class="kpi-grid">
+          <article class="kpi">
+            <span class="kpi-icon navy">
+              <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zm2 14h13M8 7h7"/></svg>
+            </span>
+            <div>
+              <div class="kpi-label">Corsi assegnati</div>
+              <div class="kpi-value">{{ s.assegnati }}</div>
+              <div class="kpi-note">{{ s.daCompletare }} ancora da completare</div>
+            </div>
+          </article>
+          <article class="kpi">
+            <span class="kpi-icon soft">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <div>
+              <div class="kpi-label">Ore di formazione</div>
+              <div class="kpi-value">{{ s.oreTotali }}h</div>
+              <div class="kpi-note">+{{ s.oreMese }}h questo mese</div>
+            </div>
+          </article>
+          <article class="kpi">
+            <span class="kpi-icon green">
+              <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </span>
+            <div>
+              <div class="kpi-label">Corsi completati</div>
+              <div class="kpi-value">{{ s.completati }}</div>
+              <div class="kpi-note">{{ s.completati ? 'Ottimo lavoro' : 'Inizia il tuo primo corso' }}</div>
+            </div>
+          </article>
+          <article class="kpi">
+            <span class="kpi-icon coral">
+              <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+            </span>
+            <div>
+              <div class="kpi-label">Prossima scadenza</div>
+              @if (s.prossima; as p) {
+                <div class="kpi-value" [class.text-late]="s.giorni! < 0">
+                  {{ s.giorni! < 0 ? -s.giorni! + ' gg fa' : s.giorni + ' gg' }}
+                </div>
+                <div class="kpi-note">{{ p.corso.titolo }}</div>
+              } @else {
+                <div class="kpi-value">—</div>
+                <div class="kpi-note">Nessuna scadenza</div>
+              }
+            </div>
+          </article>
+        </section>
+
+        <!-- corsi da completare: solo i primi 5 per scadenza -->
+        <section class="panel recent">
+          <div class="recent-head">
+            <div>
+              <h2 class="panel-title">Continua da dove hai lasciato</h2>
+              <p class="panel-sub mb-0">I tuoi corsi ancora da completare, dalla scadenza più vicina</p>
+            </div>
+            <a routerLink="/miei-corsi" class="see-all">Tutti i corsi →</a>
+          </div>
+          <div class="emp-row recent-cols">
+            <span>Corso</span><span>Categoria</span><span>Durata</span><span>Scadenza</span><span>Stato</span><span></span>
+          </div>
+          @for (a of corsiTabella(); track a.id) {
+            <a class="emp-row" [routerLink]="['/miei-corsi', a.id]">
+              <span class="who">
+                <span class="course-icon">{{ a.corso.categoria.charAt(0).toUpperCase() }}</span>
+                <span>
+                  <strong>{{ a.corso.titolo }}</strong>
+                  <small>{{ a.corso.obbligatorio ? 'Obbligatorio' : 'Facoltativo' }}</small>
                 </span>
               </span>
-              <app-stato-badge [stato]="a.stato" />
+              <span class="course"><span class="cat-chip">{{ a.corso.categoria }}</span></span>
+              <span class="due">{{ a.corso.durataOre }}h</span>
+              <span>
+                <span class="due-chip" [class]="'due-chip ' + scadenzaInfo(a).classe">{{ scadenzaInfo(a).testo }}</span>
+                <small class="due-date">{{ a.dataScadenza | itDate }}</small>
+              </span>
+              <span><app-stato-badge [stato]="a.stato" /></span>
+              <span class="chev">›</span>
             </a>
           } @empty {
-            <div class="list-group-item text-muted">Non hai corsi da completare.</div>
+            <p class="panel-empty">Non hai corsi da completare. Ottimo lavoro!</p>
           }
-        </div>
+          @if (altriCorsi() > 0) {
+            <a routerLink="/miei-corsi" class="more-link">+ altri {{ altriCorsi() }} corsi da completare</a>
+          }
+        </section>
       }
     }
   </div>
