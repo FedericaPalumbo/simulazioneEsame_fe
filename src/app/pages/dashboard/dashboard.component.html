@@ -7,9 +7,14 @@
           <h1 class="dash-title">{{ saluto() }}, {{ user()?.firstName }}</h1>
           <p class="page-subtitle">Ecco come procede la formazione in azienda.</p>
         </div>
-        <button type="button" class="btn btn-brand dash-new" (click)="openNew()">
-          <span class="plus">+</span> Nuova assegnazione
-        </button>
+        <div class="dash-actions">
+          <button type="button" class="btn btn-outline-brand dash-new" (click)="openNewCorso()">
+            <span class="plus">+</span> Nuovo corso
+          </button>
+          <button type="button" class="btn btn-brand dash-new" (click)="openNew()">
+            <span class="plus">+</span> Nuova assegnazione
+          </button>
+        </div>
       </header>
 
       @if (errorMessage()) {

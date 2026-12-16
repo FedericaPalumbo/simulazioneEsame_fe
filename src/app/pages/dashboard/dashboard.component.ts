@@ -9,6 +9,7 @@ import { AssegnazioneService, describeBulk } from '../../services/assegnazione.s
 import { CorsoService } from '../../services/corso.service';
 import { StatisticheService } from '../../services/statistiche.service';
 import { UserService } from '../../services/user.service';
+import { CorsoFormComponent, CorsoFormResult } from '../../components/corso-form/corso-form.component';
 import { AssegnazioneFormComponent } from '../../components/assegnazione-form/assegnazione-form.component';
 import { StatoBadgeComponent } from '../../components/stato-badge/stato-badge.component';
 import { ItDatePipe } from '../../utils/it-date.pipe';
@@ -63,7 +64,11 @@ export class DashboardComponent {
 
   // le api seguenti sono riservate ai referenti: i dipendenti non le chiamano
   corsi = toSignal(
-    this.isReferente() ? this.corsoSrv.find().pipe(catchError(() => of([] as Corso[]))) : of([] as Corso[]),
+    toObservable(this.reload).pipe(
+      switchMap(() =>
+        this.isReferente() ? this.corsoSrv.find().pipe(catchError(() => of([] as Corso[]))) : of([] as Corso[]),
+      ),
+    ),
     { initialValue: null },
   );
   dipendenti = toSignal(
@@ -252,6 +257,44 @@ export class DashboardComponent {
 
   iniziali(user: User): string {
     return `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase();
+  }
+
+  // stesso modal del Catalogo: crea il corso e, se richiesto, lo assegna subito ai dipendenti scelti
+  openNewCorso() {
+    const categorie = [...new Set((this.corsi() ?? []).map((c) => c.categoria))];
+    CorsoFormComponent.open(this.modalService, categorie, undefined, this.dipendenti() ?? []).then(
+      (result) => this.saveCorso(result),
+      () => {},
+    );
+  }
+
+  private saveCorso({ corso: input, assegna }: CorsoFormResult) {
+    this.corsoSrv.create(input).subscribe({
+      next: (creato) => {
+        if (!assegna) {
+          this.done('Corso creato.', null);
+          return;
+        }
+        const scelti = (this.dipendenti() ?? []).filter((d) => assegna.dipendenti.includes(d.id));
+        this.assegnazioneSrv
+          .createMany({ corso: creato.id, dataScadenza: assegna.dataScadenza }, scelti)
+          .subscribe((bulk) => {
+            const { success, error } = describeBulk(bulk);
+            this.done(`Corso creato.${success ? ' ' + success : ''}`, error);
+          });
+      },
+      error: (response) => {
+        this.successMessage.set(null);
+        this.errorMessage.set(errorMessage(response));
+      },
+    });
+  }
+
+  private done(success: string | null, warning: string | null) {
+    this.errorMessage.set(null);
+    this.successMessage.set(success);
+    this.warningMessage.set(warning);
+    this.reload.update((n) => n + 1);
   }
 
   // stesso modal della pagina Assegnazioni: un corso attivo a uno o più dipendenti

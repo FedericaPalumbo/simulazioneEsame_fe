@@ -29,9 +29,12 @@
         <app-dipendenti-picker
           [dipendenti]="dipendenti()"
           [(selected)]="selected"
+          [locked]="locked()"
           [invalid]="dipendentiInvalid()"
         />
-        @if (dipendentiInvalid()) {
+        @if (locked().length && locked().length >= dipendenti().length) {
+          <div class="text-muted small mt-1">Tutti i dipendenti partecipano già a questo corso.</div>
+        } @else if (dipendentiInvalid()) {
           <div class="text-danger small mt-1">Seleziona almeno un dipendente.</div>
         }
       </div>

@@ -18,6 +18,18 @@ body {
 }
 
 /* ---------- pulsante principale (blu) ---------- */
+.btn-outline-brand {
+  --bs-btn-color: var(--brand-navy);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--brand-navy);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--brand-navy-dark);
+  --bs-btn-hover-border-color: var(--brand-navy-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--brand-navy-dark);
+  --bs-btn-active-border-color: var(--brand-navy-dark);
+}
+
 .btn-brand {
   --bs-btn-color: #fff;
   --bs-btn-bg: var(--brand-navy);
@@ -171,6 +183,16 @@ body {
   --bs-modal-border-radius: 1.5rem;
   --bs-modal-border-color: var(--brand-border);
   --bs-modal-box-shadow: 0 20px 50px rgba(22, 54, 95, 0.18);
+}
+
+/* ng-bootstrap mette il componente (es. <app-corso-form>) dentro .modal-content e a sua volta c'è il <form>:
+   senza questa catena flex il .modal-body non si restringe, non scorre e il footer (Salva) resta tagliato */
+.modal-brand .modal-content > *,
+.modal-brand .modal-content > * > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* variante stretta per i modal con un solo campo o una conferma (da usare insieme a modal-brand) */

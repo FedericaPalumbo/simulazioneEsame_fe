@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -51,6 +52,14 @@ export class CorsoFormComponent {
     attivo: [true],
     dataScadenza: [''], // serve solo se si scelgono dipendenti
   });
+
+  constructor() {
+    // corso obbligatorio => tutti i dipendenti selezionati; tolto il flag => selezione azzerata
+    this.form.controls.obbligatorio.valueChanges.pipe(takeUntilDestroyed()).subscribe((obbligatorio) => {
+      if (this.editing()) return;
+      this.selected.set(obbligatorio ? this.dipendenti().map((d) => d.id) : []);
+    });
+  }
 
   static open(
     modalService: NgbModal,

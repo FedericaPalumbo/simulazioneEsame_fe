@@ -1,4 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, switchMap } from 'rxjs';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -10,6 +12,7 @@ import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Assegnazione, Corso, ModificaAssegnazione, User } from '../../entities';
 import { DipendentiPickerComponent } from '../dipendenti-picker/dipendenti-picker.component';
 import { toDateInput, today } from '../../utils/date';
+import { AssegnazioneService } from '../../services/assegnazione.service';
 
 // risultato del modal "Assegna un corso": lo stesso corso a uno o più dipendenti
 export interface NuovaAssegnazioneMultipla {
@@ -29,6 +32,7 @@ Le Promise si risolvono con i valori del form, si rifiutano se l'utente annulla.
 export class AssegnazioneFormComponent {
   activeModal = inject(NgbActiveModal);
   private fb = inject(NonNullableFormBuilder);
+  private assegnazioneSrv = inject(AssegnazioneService);
 
   mode = signal<'new' | 'edit'>('new');
   submitted = signal(false);
@@ -36,6 +40,8 @@ export class AssegnazioneFormComponent {
   dipendenti = signal<User[]>([]);
   current = signal<Assegnazione | null>(null);
   selected = signal<string[]>([]);
+  // dipendenti che partecipano già al corso scelto (appaiono spuntati e bloccati)
+  locked = signal<string[]>([]);
   maxDate = today();
 
   form = this.fb.group(
@@ -46,6 +52,25 @@ export class AssegnazioneFormComponent {
     },
     { validators: [(group: AbstractControl) => this.checkDates(group)] },
   );
+
+  constructor() {
+    // scelto un corso: carico chi lo sta già seguendo e lo mostro già selezionato
+    this.form.controls.corso.valueChanges
+      .pipe(
+        switchMap((corsoId) => {
+          this.locked.set([]);
+          this.selected.set([]);
+          if (!corsoId) return of([] as Assegnazione[]);
+          return this.assegnazioneSrv.find({ corso: corsoId }).pipe(catchError(() => of([] as Assegnazione[])));
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((list) =>
+        this.locked.set([
+          ...new Set(list.filter((a) => a.stato !== 'annullato').map((a) => a.dipendente.id)),
+        ]),
+      );
+  }
 
   // la scadenza non può precedere la data di assegnazione (default: oggi)
   private checkDates(group: AbstractControl): ValidationErrors | null {
